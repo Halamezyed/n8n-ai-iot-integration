@@ -1,0 +1,163 @@
+{
+  "name": "LED_on_off | n8n+ESP32 ورشة",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "793c4c76-1c2f-47b2-aab9-0a2d5fc51d00",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -272,
+        16
+      ],
+      "webhookId": "64933416-3674-4b31-8814-53f844c45add",
+      "credentials": {
+        "telegramApi": {
+          "id": "CZ8nP5OmaEemY4CD",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "n8n_Turning_LED",
+        "sendInputData": false,
+        "message": "={{ $json.command }}",
+        "options": {}
+      },
+      "id": "04f87a28-8afe-4edb-9087-ca3799996e20",
+      "name": "MQTT",
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        432,
+        16
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "mqtt": {
+          "id": "Q7ryHSOLAmNG3Yke",
+          "name": "MQTT account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.1-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.1-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.message.text }}"
+            },
+            {
+              "content": "You are a smart home assistant. Analyze the user's message and determine their intent regarding a light switch. Output ONLY ONE WORD: either ON or OFF. Do not include any JSON, punctuation, extra spaces, or explanations. Just the exact word.",
+              "role": "model"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        16
+      ],
+      "id": "bdda73e6-3a7c-4a7f-9099-24445333c53a",
+      "name": "Message a model",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "q4vZijDRVHdjROJl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e458a76-8c87-48da-9dde-2a20e775eb4a",
+              "name": "command",
+              "value": "={{ $json.content.parts[0].text.trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        16
+      ],
+      "id": "ca253084-0a05-4ca3-a215-adb858746da6",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "MQTT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "bce05fe0-86bd-48a1-bfa7-89ebe236183f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e5d6d3d26c0d9b26484cab9c11741f6a393336b26a074018d88569b65602b269"
+  },
+  "nodeGroups": [],
+  "id": "7YeKIwYueijr0GiR",
+  "tags": []
+}
